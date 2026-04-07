@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flip Clock</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+    }
+    .clock-wrap { display: flex; align-items: center; gap: 16px; }
+    .flip-unit {
+      position: relative;
+      width: 120px;
+      height: 160px;
+      background: #1a1a1a;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .flip-unit::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #000;
+      z-index: 10;
+    }
+    .top-half {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50%;
+      background: #222;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .bottom-half {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 50%;
+      background: #1a1a1a;
+      border-radius: 0 0 10px 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .flip-num {
+      font-size: 110px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+      letter-spacing: -4px;
+      user-select: none;
+    }
+    .top-half .flip-num { transform: translateY(50%); }
+    .bottom-half .flip-num { transform: translateY(-50%); }
+    .separator {
+      font-size: 80px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 20px;
+      line-height: 1;
+    }
+    .ampm {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #aaa;
+      letter-spacing: 1px;
+    }
+    .date-row {
+      margin-top: 18px;
+      font-size: 14px;
+      color: #666;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    @keyframes flipTop {
+      0%   { transform: translateY(50%) rotateX(0deg); }
+      100% { transform: translateY(50%) rotateX(-90deg); }
+    }
+    .flip-anim { animation: flipTop 0.25s ease-in forwards; }
+  </style>
+</head>
+<body>
+  <div class="clock-wrap">
+    <div class="flip-unit">
+      <div class="top-half"><span class="flip-num" id="h1t">1</span></div>
+      <div class="bottom-half"><span class="flip-num" id="h1b">1</span></div>
+    </div>
+    <div class="flip-unit">
+      <div class="top-half"><span class="flip-num" id="h2t">0</span></div>
+      <div class="bottom-half"><span class="flip-num" id="h2b">0</span></div>
+      <span class="ampm" id="ampm">PM</span>
+    </div>
+    <div class="separator">:</div>
+    <div class="flip-unit">
+      <div class="top-half"><span class="flip-num" id="m1t">4</span></div>
+      <div class="bottom-half"><span class="flip-num" id="m1b">4</span></div>
+    </div>
+    <div class="flip-unit">
+      <div class="top-half"><span class="flip-num" id="m2t">3</span></div>
+      <div class="bottom-half"><span class="flip-num" id="m2b">3</span></div>
+    </div>
+  </div>
+  <div class="date-row" id="daterow">Dienstag · 7. April 2026</div>
+
+  <script>
+    const days = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+    const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+    let prev = { h1:'', h2:'', m1:'', m2:'' };
+
+    function setDigit(topId, botId, val, key) {
+      const t = document.getElementById(topId);
+      const b = document.getElementById(botId);
+      if (prev[key] === val) return;
+      prev[key] = val;
+      t.textContent = val;
+      b.textContent = val;
+      t.classList.remove('flip-anim');
+      void t.offsetWidth;
+      t.classList.add('flip-anim');
+      setTimeout(() => t.classList.remove('flip-anim'), 300);
+    }
+
+    function update() {
+      const now = new Date();
+      let h = now.getHours();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      const m = now.getMinutes();
+      const hStr = String(h).padStart(2, '0');
+      const mStr = String(m).padStart(2, '0');
+
+      setDigit('h1t','h1b', hStr[0], 'h1');
+      setDigit('h2t','h2b', hStr[1], 'h2');
+      setDigit('m1t','m1b', mStr[0], 'm1');
+      setDigit('m2t','m2b', mStr[1], 'm2');
+
+      document.getElementById('ampm').textContent = ampm;
+      document.getElementById('daterow').textContent =
+        days[now.getDay()] + ' · ' + now.getDate() + '. ' + months[now.getMonth()] + ' ' + now.getFullYear();
+    }
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
